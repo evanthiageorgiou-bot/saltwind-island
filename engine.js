@@ -14,7 +14,7 @@ export const M4={
  mul(o,a,b){for(let c=0;c<4;c++){const x=b[c*4],y=b[c*4+1],z=b[c*4+2],w=b[c*4+3];for(let r=0;r<4;r++)T16[c*4+r]=a[r]*x+a[4+r]*y+a[8+r]*z+a[12+r]*w}o.set(T16);return o},
  persp(o,fov,asp,n,f){const t=1/Math.tan(fov/2);o.fill(0);o[0]=t/asp;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o},
  ortho(o,r,n,f){o.fill(0);o[0]=o[5]=1/r;o[10]=2/(n-f);o[14]=(f+n)/(n-f);o[15]=1;return o},
- look(o,e,t,u){let zx=e[0]-t[0],zy=e[1]-t[1],zz=e[2]-t[2],l=Math.hypot(zx,zy,zz);zx/=l;zy/=l;zz/=l;let xx=u[1]*zz-u[2]*zy,xy=u[2]*zx-u[0]*zz,xz=u[0]*zy-u[1]*zx;l=Math.hypot(xx,xy,xz);xx/=l;xy/=l;xz/=l;const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;
+ look(o,e,t,u){let zx=e[0]-t[0],zy=e[1]-t[1],zz=e[2]-t[2],l=Math.hypot(zx,zy,zz)||1;zx/=l;zy/=l;zz/=l;let xx=u[1]*zz-u[2]*zy,xy=u[2]*zx-u[0]*zz,xz=u[0]*zy-u[1]*zx;l=Math.hypot(xx,xy,xz)||1;xx/=l;xy/=l;xz/=l;const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;
   o.set([xx,yx,zx,0,xy,yy,zy,0,xz,yz,zz,0,-(xx*e[0]+xy*e[1]+xz*e[2]),-(yx*e[0]+yy*e[1]+yz*e[2]),-(zx*e[0]+zy*e[1]+zz*e[2]),1]);return o},
  trs(o,x,y,z,rx,ry,rz,s=1){const a=Math.cos(rx),b=Math.sin(rx),c=Math.cos(ry),d=Math.sin(ry),e=Math.cos(rz),f=Math.sin(rz); // same order as Ry * Rx * Rz
   o.set([(c*e+d*b*f)*s,a*f*s,(-d*e+c*b*f)*s,0,(-c*f+d*b*e)*s,a*e*s,(d*f+c*b*e)*s,0,d*a*s,-b*s,c*a*s,0,x,y,z,1]);return o},
@@ -148,7 +148,7 @@ void main(){vec2 p=vP.xz,u0=p/128.,u1=p/512.,u2=(p+1200.)/2400.;vec2 a=abs(p-cli
 const CLIPF=HASH+`uniform highp sampler2DArray uG,uGn;uniform sampler2D uW,uTi,uGm,uHn;uniform vec4 uR;in vec2 vU;layout(location=0)out vec4 oC;layout(location=1)out vec4 oN;
 vec3 two(float l,vec2 p,float k){return mix(texture(uG,vec3(p,l)).rgb,texture(uG,vec3(p*.137+.31,l)).rgb,k);}
 vec3 nm(float l,vec2 p){return texture(uGn,vec3(p,l)).xyz*2.-1.;}
-void main(){vec2 P=mix(uR.xy,uR.zw,vU);vec2 hu=((P+1200.)/8.+.5)/301.;vec4 hn=texture(uHn,hu);vec3 vN;vN.xz=hn.xy*2.-1.;vN.y=sqrt(max(1.-dot(vN.xz,vN.xz),.02));float y=hn.z*255.*1.1-28.;y=hn.a*16.-4.;
+void main(){vec2 P=mix(uR.xy,uR.zw,vU);vec2 hu=((P+1200.)/8.+.5)/301.;vec4 hn=texture(uHn,hu);vec3 vN;vN.xz=hn.xy*2.-1.;vN.y=sqrt(max(1.-dot(vN.xz,vN.xz),.02));float y=hn.a*16.-4.;
  vec4 w=texture(uW,hu);vec3 tint=texture(uTi,hu).rgb*1.6;vec3 gm=texture(uGm,(P+1200.)/2400.).rgb;float ash=clamp(1.-w.x-w.y-w.z-w.w,0.,1.);const float fk=.5;vec2 q=P*.21;
  vec3 cg=two(0.,q,fk),cw=two(1.,q*.9,fk),cs=two(2.,q*.8,fk),ca=two(4.,q*.7,fk);
  float st=1.-vN.y;vec3 bn=pow(abs(vN),vec3(4.));bn/=bn.x+bn.y+bn.z;float hh=hn.b*220.;vec2 rx=vec2(P.y,hh)*.09,rz=vec2(P.x,hh)*.09,ry=P*.09;
@@ -308,7 +308,8 @@ export function createEngine(canvas){
   /* particles, skid marks, soft shapes */
   E.pb=gl.createBuffer();E.pv=gl.createVertexArray();gl.bindVertexArray(E.pv);gl.bindBuffer(34962,E.pb);gl.bufferData(34962,320*32,35048);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,5126,false,32,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,5126,false,32,16);gl.bindVertexArray(null);
   gl.enable(2884);gl.enable(2929);gl.depthFunc(515)};
- E.shape=(P,I)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);const b=gl.createBuffer();gl.bindBuffer(34962,b);gl.bufferData(34962,P instanceof Float32Array?P:new Float32Array(P),35048);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,5126,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,5126,false,20,12);let n=P.length/5;if(I){const ib=gl.createBuffer();gl.bindBuffer(34963,ib);gl.bufferData(34963,new Uint16Array(I),35044);n=I.length}gl.bindVertexArray(null);return{v,b,n,ix:!!I}};
+ E.shape=(P,I)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);const b=gl.createBuffer();gl.bindBuffer(34962,b);gl.bufferData(34962,P instanceof Float32Array?P:new Float32Array(P),35048);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,5126,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,5126,false,20,12);let n=P.length/5,ib=null;if(I){ib=gl.createBuffer();gl.bindBuffer(34963,ib);gl.bufferData(34963,new Uint16Array(I),35044);n=I.length}gl.bindVertexArray(null);return{v,b,ib,n}};
+ E.shapeFree=s=>{gl.deleteVertexArray(s.v);gl.deleteBuffer(s.b);if(s.ib)gl.deleteBuffer(s.ib)};
  E.shapeSet=(s,off,data)=>{gl.bindBuffer(34962,s.b);gl.bufferSubData(34962,off,data)};
 
  /* ---------- render targets ---------- */
