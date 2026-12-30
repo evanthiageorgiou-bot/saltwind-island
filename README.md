@@ -1,6 +1,6 @@
 # Saltwind Island
 
-A 3D open-world driving game that runs in the browser. Roam a volcanic island, race, drift, hit speed traps, find lanterns and earn stars to unlock cars.
+A 3D open-world driving game that runs in the browser. Roam a volcanic island, race, drift, hit speed traps, find lanterns and earn stars to unlock nine cars.
 
 It uses its own WebGL 2 engine (`engine.js`), built to keep the game looking good on slow computers.
 
@@ -25,11 +25,12 @@ There is no build step. It also works as is on any static host, such as GitHub P
 | Shift | Tailwind boost |
 | E | Start an event |
 | R | Back to the road |
-| C | Change camera |
+| C | Change view, including the driver's seat |
+| B | Look back |
 | M | Events and map |
 | T | Skip time ahead |
 
-Gamepads and touch screens are supported. Graphics settings are in the events menu.
+Gamepads and touch screens are supported. Views and graphics settings are in the menu.
 
 ## Files
 
@@ -37,8 +38,10 @@ Gamepads and touch screens are supported. Graphics settings are in the events me
 - `game.js`: driving, races, traffic, menus and sound
 - `engine.js`: the renderer
 - `assets/world.json`: the island and all models, already processed for the engine
+- `assets/car_*.json`: five more cars, loaded after the island
+- `assets/driver.json`: the driver's hands and sleeves
 - `assets/*.webp`: textures
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The models and textures in `assets/` keep their own licences, listed in [CREDITS.md](CREDITS.md). The Vela car is CC BY 4.0, so its credit must be kept.
+The code is under the [MIT licence](LICENSE). The models and textures in `assets/` keep their own licences, listed in [CREDITS.md](CREDITS.md). Six of the cars are CC BY 4.0, so their credits must be kept.

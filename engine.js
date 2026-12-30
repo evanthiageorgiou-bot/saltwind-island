@@ -18,6 +18,8 @@ export const M4={
   o.set([xx,yx,zx,0,xy,yy,zy,0,xz,yz,zz,0,-(xx*e[0]+xy*e[1]+xz*e[2]),-(yx*e[0]+yy*e[1]+yz*e[2]),-(zx*e[0]+zy*e[1]+zz*e[2]),1]);return o},
  trs(o,x,y,z,rx,ry,rz,s=1){const a=Math.cos(rx),b=Math.sin(rx),c=Math.cos(ry),d=Math.sin(ry),e=Math.cos(rz),f=Math.sin(rz); // same order as Ry * Rx * Rz
   o.set([(c*e+d*b*f)*s,a*f*s,(-d*e+c*b*f)*s,0,(-c*f+d*b*e)*s,a*e*s,(d*f+c*b*e)*s,0,d*a*s,-b*s,c*a*s,0,x,y,z,1]);return o},
+ // turn by ang about axis x,y,z through point p
+ about(o,p,x,y,z,ang){const c=Math.cos(ang),s=Math.sin(ang),t=1-c;o.set([t*x*x+c,t*x*y+s*z,t*x*z-s*y,0,t*x*y-s*z,t*y*y+c,t*y*z+s*x,0,t*x*z+s*y,t*y*z-s*x,t*z*z+c,0,p[0],p[1],p[2],1]);return o},
  inv(o,m){const[a,b,c,d,e,f,g,h,i,j,k,l,n,p,q,r]=m,A=a*f-b*e,B=a*g-c*e,C=a*h-d*e,D=b*g-c*f,E=b*h-d*f,F=c*h-d*g,G=i*p-j*n,H=i*q-k*n,I=i*r-l*n,J=j*q-k*p,K=j*r-l*p,L=k*r-l*q,t=1/(A*L-B*K+C*J+D*I-E*H+F*G);
   o.set([(f*L-g*K+h*J)*t,(c*K-b*L-d*J)*t,(p*F-q*E+r*D)*t,(k*E-j*F-l*D)*t,(g*I-e*L-h*H)*t,(a*L-c*I+d*H)*t,(q*C-n*F-r*B)*t,(i*F-k*C+l*B)*t,(e*K-f*I+h*G)*t,(b*I-a*K-d*G)*t,(n*E-p*C+r*A)*t,(j*C-i*E-l*A)*t,(f*H-e*J-g*G)*t,(a*J-b*H+c*G)*t,(p*B-n*D-q*A)*t,(i*D-j*B+k*A)*t]);return o}};
 const T16=new Float32Array(16);
@@ -93,7 +95,7 @@ void main(){vec3 p=aP.xyz*uS+uO;float c=cos(iB.x),s=sin(iB.x);
  vE=f==2.?vec3(1.,.98,.92)*em.x:f==3.?vec3(1.,.02,.008)*uK.z:f==4.?vec3(1.,.25,.02)*.35:f==5.?vec3(1.,.52,.16)*em.z:f==6.?vec3(1.,.36,.09)*em.w:f==7.?k*.12:vec3(0.);
  vF=1.;gl_Position=VP*W;
  if(uHide.w>0.){float d=distance(iA.xz,uHide.xy),q=smoothstep(uHide.z,uHide.z*.86,d);vF=q;if(uHide.w>1.5?q>=1.:q<=0.)gl_Position=vec4(0.,0.,3.,1.);}}`;
-const LITF=FRAME+`in vec3 vP,vN,vC;in vec4 vR;in vec2 vT;flat in float vL;in vec3 vE;in float vF;uniform vec4 uHide;uniform float uGlass;
+const LITF=FRAME+`in vec3 vP,vN,vC;in vec4 vR;in vec2 vT;flat in float vL;in vec3 vE;in float vF;uniform vec4 uHide;uniform float uGlass,uCab;
 `+OUT+LIGHT+`
 #ifdef TEX
 uniform highp sampler2DArray uA,uB;
@@ -113,17 +115,20 @@ void main(){
  N=normalize(N*(gl_FrontFacing?.55:.4)+vec3(0.,.75,0.));float sh=shade(vP,N);float nl=dot(N,sunD.xyz);
  vec3 c=alb*(sunC.rgb*(max(nl,0.)*.85+pow(max(dot(-V,sunD.xyz),0.),3.)*.45)*sh+hemi(N)*.8+headl(vP,N));
 #else
- if(!gl_FrontFacing)N=-N;
+ if(!gl_FrontFacing)N=-N;float coat=vR.w,hm=1.;
+#ifdef SPEC
+ if(uCab>.5){hm=1.6;if(!gl_FrontFacing||coat>.5&&uGlass<.5&&dot(vP-cam.xyz,vP-cam.xyz)<.7){alb=vec3(.022,.021,.02);ro=.9;me=0.;coat=0.;}}
+#endif
 #ifdef TEX
  vec4 t=texture(uA,vec3(vT,vL));alb*=t.rgb;
  if(vL>.5){vec3 q=texture(uB,vec3(vT,vL)).xyz*2.-1.;vec3 dx=dFdx(vP),dy=dFdy(vP);vec2 ux=dFdx(vT),uy=dFdy(vT);vec3 a=cross(dy,N),b=cross(N,dx);vec3 T=a*ux.x+b*uy.x,B=a*ux.y+b*uy.y;float m=1./sqrt(max(max(dot(T,T),dot(B,B)),1e-12));N=normalize(T*m*q.x-B*m*q.y+N*max(q.z,.2));}
 #endif
  float sh=shade(vP,normalize(vN)),nl=max(dot(N,sunD.xyz),0.),nv=max(dot(N,V),.001);
- vec3 hl=headl(vP,N);vec3 df=alb*(1.-me);vec3 c=df*(sunC.rgb*nl*sh+hemi(N)*ao+hl);
+ vec3 hl=headl(vP,N);vec3 df=alb*(1.-me);vec3 c=df*(sunC.rgb*nl*sh+hemi(N)*ao*hm+hl);
 #ifdef SPEC
  vec3 F0=mix(vec3(.04),alb,me),R=reflect(-V,N);vec2 k=ab(ro,nv);vec3 sp=env(R,ro)*(F0*k.x+k.y)*ao+F0*ggx(N,V,nl,nv,ro)*nl*sh*sunC.rgb+F0*hl*me;
- if(vR.w>.5||uGlass>0.){float f=.04+.96*pow(1.-nv,5.);sp=sp*(1.-f)+env(R,.02)*f*ao*1.15+.04*ggx(N,V,nl,nv,.07)*nl*sh*sunC.rgb;c*=1.-f;}
- if(uGlass>0.){float a=vR.w>.5?.18:.62;vec3 s=mix(vec3(0.),sp,1.);float d=max(max(s.r,s.g),s.b);a=clamp(a+d*.35,0.,1.);o=vec4(pow(aces(c+s),vec3(.4545))*a,a);return;}
+ if(coat>.5||uGlass>0.){float f=.04+.96*pow(1.-nv,5.);sp=sp*(1.-f)+env(R,.02)*f*ao*1.15+.04*ggx(N,V,nl,nv,.07)*nl*sh*sunC.rgb;c*=1.-f;}
+ if(uGlass>0.){float a=uGlass>1.5?.07:vR.w>.5?.18:.62;vec3 s=sp*(uGlass>1.5?.22:1.);float d=max(max(s.r,s.g),s.b);a=clamp(a+d*.35,0.,1.);o=vec4(pow(aces(c+s),vec3(.4545))*a,a);return;}
  c+=sp;
 #else
  c+=env(reflect(-V,N),ro)*(.04+.5*pow(1.-nv,5.))*(1.-ro)*ao;
@@ -384,7 +389,7 @@ E.fs=null;farMap();E.white=tex2(1,1,32856,6408,5121,new Uint8Array([255,255,255,
  const roadsDraw=far=>{const u=use('road');bind(3,T2,E.t.road);bind(4,T2,E.t.roadN);gl.bindVertexArray(E.rv);const ex=UB[O.cam],ez=UB[O.cam+2];let s=-1,n=0;const go=()=>{if(n)gl.drawElements(4,n,5123,s*2),count(n);n=0};for(const r of E.rseg){if(Math.hypot(r[2]-ex,r[4]-ez)<far&&inBall(r[2],r[3],r[4],r[5])){if(n&&s+n===r[0])n+=r[1];else{go();s=r[0];n=r[1]}}}go()};
  const trees=(s,far,hide)=>{const u=use('imp');bind(3,T2,E.t.impC);bind(4,T2,E.t.impN);gl.uniform1fv(u.uHalf,W.half);gl.uniform3fv(u.uTint,W.tintT);gl.uniform4f(u.uHide,s.fx,s.fz,s.treeR,hide?1:0);gl.bindVertexArray(E.iv);const ex=UB[O.cam],ez=UB[O.cam+2];for(const c of W.treeCells){const d=Math.hypot(c.x-ex,c.z-ez);if(d<far&&inBall(c.x,c.y,c.z,c.r)){instPtr(W.treeQ,c.o);gl.drawArraysInstanced(5,0,4,c.n);count(6,c.n)}}};
  const statics=(near)=>{bind(3,TA,E.t.arr);bind(4,TA,E.t.arrN);const u=use('litT');gl.uniform4f(u.uHide,0,0,0,0);gl.uniform3f(u.uK,0,0,0);gl.vertexAttrib4f(5,0,0,0,1);gl.vertexAttrib4f(6,0,1,1,1);const ex=UB[O.cam],ez=UB[O.cam+2];for(const c of W.cells)if(inBox(c[4],c[5],c[6],c[7],c[8],c[9])){const d=Math.hypot(Math.max(c[4]-ex,0,ex-c[7]),Math.max(c[6]-ez,0,ez-c[9]));const hi=near&&d<near;draw(u,W.mesh.world,null,hi?c[0]:c[2],hi?c[1]:c[3])}return u};
- const carDraw=(k,u,lod)=>{const m=W.car[k.file],b=lod===3?m.body2:lod===2?m.body1:(Q.lodCar==='0'||k.me)&&lod===0?m.body0:m.bodyM,w=lod>=2?m.wheel1:Q.lodCar==='0'&&lod===0?m.wheel0:m.wheelM;gl.vertexAttrib4f(6,0,k.paint[0],k.paint[1],k.paint[2]);gl.uniform3f(u.uK,0,0,k.brake);draw(u,b,k.bm);for(let i=0;i<4;i++)draw(u,w[i],k.wm[i])};
+ const carDraw=(k,u,lod)=>{const m=W.car[k.file],b=lod===3?m.body2:lod===2?m.body1:(Q.lodCar==='0'||k.me)&&lod===0?m.body0:m.bodyM,w=lod>=2?m.wheel1:Q.lodCar==='0'&&lod===0?m.wheel0:m.wheelM;gl.vertexAttrib4f(6,0,k.paint[0],k.paint[1],k.paint[2]);gl.uniform3f(u.uK,0,0,k.brake);if(k.inside){const q=W.car[k.view];gl.uniform1f(u.uCab,1);draw(u,q.body0,k.vm);if(q.sw)draw(u,q.sw,k.sm);if(W.driver&&k.hands){const d=W.driver;[d.handL,d.handR,d.arm,d.arm].forEach((m,i)=>draw(u,m,k.hands[i]))}gl.uniform1f(u.uCab,0);if(k.view!==k.file)return}else{draw(u,b,k.bm);if(lod===0&&m.sw)draw(u,m.sw,k.sm)}for(let i=0;i<4;i++)draw(u,w[i],k.wm[i])};
  const view=(vp,e)=>{UB.set(vp,O.VP);UB[O.cam]=e[0];UB[O.cam+1]=e[1];UB[O.cam+2]=e[2];flush();planes(vp)};
  const skyDraw=vp=>{const u=use('sky');M4.inv(mI,vp);gl.uniformMatrix4fv(u.uI,false,mI);gl.bindVertexArray(empty);gl.depthFunc(515);gl.depthMask(false);gl.disable(2884);gl.drawArrays(4,0,3);gl.enable(2884);gl.depthMask(true);count(3)};
  const seaDraw=()=>{use('sea');gl.bindVertexArray(empty);gl.disable(2884);gl.drawArrays(4,0,3);gl.enable(2884);count(3)};
@@ -400,7 +405,7 @@ E.fs=null;farMap();E.white=tex2(1,1,32856,6408,5121,new Uint8Array([255,255,255,
   E.prof?.('cached');
   /* main picture */
   const rw=Math.max(64,Math.round(w*E.scale/2)*2),rh=Math.max(64,Math.round(h*E.scale/2)*2);targets(rw,rh);E.rw=rw;E.rh=rh;
-  M4.look(mV,s.eye,s.at,[0,1,0]);M4.persp(mP,s.fov*Math.PI/180,w/h,.25,5000);const vp=M4.mul(E.vp??=M4.id(),mP,mV);UB[O.misc+2]=0;view(vp,s.eye);bindScene(E.cube.t);
+  M4.look(mV,s.eye,s.at,s.up);M4.persp(mP,s.fov*Math.PI/180,w/h,s.near,5000);const vp=M4.mul(E.vp??=M4.id(),mP,mV);UB[O.misc+2]=0;view(vp,s.eye);bindScene(E.cube.t);
   gl.bindFramebuffer(36160,main.f);gl.viewport(0,0,rw,rh);gl.clear(256);const a2c=Q.msaa>0;
   /* cars first: they hide the most */
   {const u=use('lit');gl.uniform4f(u.uHide,0,0,0,0);gl.uniform1f(u.uGlass,0);gl.vertexAttrib4f(5,0,0,0,1);for(const k of s.cars){const d=Math.hypot(k.x-s.eye[0],k.z-s.eye[2]);if(d<700&&inBall(k.x,k.y,k.z,3.2)){k.lod=d<Q.cars?(k.me||d<9?0:1):d<110?2:3;gl.disable(2884);carDraw(k,u,k.lod);gl.enable(2884);k.seen=true}else k.seen=false}
@@ -425,7 +430,7 @@ E.fs=null;farMap();E.white=tex2(1,1,32856,6408,5121,new Uint8Array([255,255,255,
   E.prof?.('imp+sea+sky');
   /* see-through things */
   gl.enable(3042);gl.blendFuncSeparate(1,771,0,1);gl.depthMask(false);
-  {const u=use('lit');gl.uniform1f(u.uGlass,1);gl.uniform4f(u.uHide,0,0,0,0);gl.uniform3f(u.uK,0,0,0);gl.vertexAttrib4f(5,0,0,0,1);gl.vertexAttrib4f(6,0,.6,.65,.68);for(const k of s.cars)if(k.seen&&k.lod<2)draw(u,W.car[k.file].glass,k.bm);gl.uniform1f(u.uGlass,0)}
+  {const u=use('lit');gl.uniform1f(u.uGlass,1);gl.uniform4f(u.uHide,0,0,0,0);gl.uniform3f(u.uK,0,0,0);gl.vertexAttrib4f(5,0,0,0,1);gl.vertexAttrib4f(6,0,.6,.65,.68);for(const k of s.cars)if(k.seen&&k.lod<2){const g=W.car[k.inside?k.view:k.file].glass;if(g){gl.uniform1f(u.uGlass,k.inside?2:1);draw(u,g,k.inside?k.vm:k.bm)}}gl.uniform1f(u.uGlass,0)}
   {const u=use('fx');gl.disable(2884);for(const g of s.glows)if(inBall(g.x,g.y,g.z,g.r)){gl.uniform4f(u.uCol,g.c[0],g.c[1],g.c[2],g.a);gl.uniform1f(u.uMode,g.mode);gl.uniformMatrix4fv(u.uM,false,g.m);gl.bindVertexArray(g.s.v);if(g.add)gl.blendFuncSeparate(1,1,0,1);gl.drawElements(4,g.s.n,5123,0);count(g.s.n);if(g.add)gl.blendFuncSeparate(1,771,0,1)}gl.enable(2884)}
   if(s.parts.n){const u=use('pt');gl.uniform1f(u.uPx,rh*1.05);gl.bindBuffer(34962,E.pb);gl.bufferSubData(34962,0,s.parts.a,0,s.parts.n*8);gl.bindVertexArray(E.pv);gl.drawArrays(0,0,s.parts.n);count(3,s.parts.n)}
   gl.depthMask(true);gl.disable(3042);
@@ -435,7 +440,7 @@ E.fs=null;farMap();E.white=tex2(1,1,32856,6408,5121,new Uint8Array([255,255,255,
   gl.disable(2929);gl.disable(2884);gl.bindVertexArray(empty);const quad=u=>{gl.uniform4f(u.uQ,-1,-1,1,1);gl.drawArrays(5,0,4)};
   {let u=use('br');bind(3,T2,main.c);gl.bindFramebuffer(36160,main.bf[0]);gl.viewport(0,0,main.bw,main.bh);gl.uniform2f(u.uPx,1/rw,1/rh);quad(u);u=use('bl');for(const[a,b,x,y]of[[0,1,1,0],[1,0,0,1]]){bind(3,T2,main.b[a]);gl.bindFramebuffer(36160,main.bf[b]);gl.uniform2f(u.uPx,x*1.6/main.bw,y*1.6/main.bh);quad(u)}}
   let sunU=0;
-  if(main.dt){const n=.25,f=5000,pr=[1/mP[0],1/mP[5],f*n/(f-n),f/(f-n)];bind(17,T2,main.dt);
+  if(main.dt){const n=s.near,f=5000,pr=[1/mP[0],1/mP[5],f*n/(f-n),f/(f-n)];bind(17,T2,main.dt);
    if(Q.ao){let u=use('ao');gl.bindFramebuffer(36160,main.af[0]);gl.viewport(0,0,main.hw,main.hh);gl.uniform4f(u.uPr,...pr);gl.uniform2f(u.uPx,1/rw,1/rh);quad(u);u=use('aob');gl.uniform4f(u.uPr,...pr);for(const[a,b,x,y]of[[0,1,1,0],[1,0,0,1]]){bind(3,T2,main.a[a]);gl.bindFramebuffer(36160,main.af[b]);gl.uniform2f(u.uPx,x/main.hw,y/main.hh);quad(u)}}
    if(Q.rays){const S=s.sun,x=vp[0]*S[0]+vp[4]*S[1]+vp[8]*S[2],y=vp[1]*S[0]+vp[5]*S[1]+vp[9]*S[2],w2=vp[3]*S[0]+vp[7]*S[1]+vp[11]*S[2];if(w2>.05&&s.night<.6){const sx=x/w2,sy=y/w2,o=Math.max(Math.abs(sx),Math.abs(sy));sunU=Math.max(0,Math.min(1,(1.9-o)/.7))*(1-s.night/.6);if(sunU>0){const u=use('ray');gl.bindFramebuffer(36160,main.rf);gl.viewport(0,0,main.bw,main.bh);gl.uniform4f(u.uS2,sx*.5+.5,sy*.5+.5,rw/rh,sunU);quad(u)}}}}
   E.prof?.('ao+rays');
