@@ -4,6 +4,8 @@ A 3D open-world driving game that runs in the browser. Roam a volcanic island, r
 
 It uses its own WebGL 2 engine (`engine.js`), built to keep the game looking good on slow computers.
 
+**[Play it in your browser](https://evanthiageorgiou-bot.github.io/saltwind-island/)**
+
 ## Run it
 
 The game loads its files over HTTP, so opening `index.html` directly won't work. Serve the folder and open the address it prints:
@@ -37,6 +39,6 @@ Gamepads and touch screens are supported. Graphics settings are in the events me
 - `assets/world.json`: the island and all models, already processed for the engine
 - `assets/*.webp`: textures
 
-## Credits
+## Licence
 
-See [CREDITS.md](CREDITS.md). The Vela car's licence requires its credit to be kept.
+The code is under the [MIT licence](LICENSE). The models and textures in `assets/` keep their own licences, listed in [CREDITS.md](CREDITS.md). The Vela car is CC BY 4.0, so its credit must be kept.
