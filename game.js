@@ -340,7 +340,7 @@ const cv=$('view');function size(){const d=Math.min(devicePixelRatio||1,E.Q.dpr)
 /* ---------- keeping it smooth ---------- */
 const NAMES_Q=['auto',...TIERS.map(t=>t.name)];
 const perf={cpu:0,n:0,sum:0,good:0,bad:0,cap:1};
-function setTier(t){E.tier=t;E.Q=E.setTier(t);E.scale=clamp(E.scale,E.Q.minScale,1);size();lx=1e9;perf.good=perf.bad=0}
+function setTier(t){E.setTier(t);E.scale=clamp(E.scale,E.Q.minScale,1);size();lx=1e9;perf.good=perf.bad=0}
 function adapt(raw){ // raw: ms since the last frame
  if(raw>250||document.hidden)return;perf.sum+=raw;if(++perf.n<20)return;const ms=perf.sum/perf.n;perf.n=perf.sum=0;const gpu=E.hasTimer&&E.stats.gpu,auto=save.q==null||save.q===-1;
  if(ms>18.6){perf.good=0;if(gpu&&gpu<9&&perf.cpu<8)return; // held back by the screen or the browser, not by us
@@ -375,6 +375,7 @@ function guess(gl){let n='';try{const x=gl.getExtension('WEBGL_debug_renderer_in
  if(/swiftshader|llvmpipe|basic render|software/i.test(n))return 0;if(LOW)return/apple gpu|adreno.*[78]\d\d|mali-g[67]|immortalis|xclipse/i.test(n)?1:0;if(/(hd|uhd) graphics|gma|radeon(\(tm\))? (hd|r[2-5])|vega 3|geforce (g?t ?)?[2-7]\d\d|mali|adreno|videocore/i.test(n))return 1;return 2}
 const boot=async hot=>{const E=createEngine($('view'));if(!E){$('intro').style.display='block';$('intro').textContent='This game needs WebGL 2, and the browser would not start it. Turn on hardware acceleration and reload.';$('start').textContent='Cannot start';return}
  $('view').addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});
+ const okT=v=>Number.isInteger(v)&&v>=0&&v<TIERS.length;if(!okT(save.q))save.q=-1;if(!okT(save.auto))delete save.auto;
  try{const t=window.forceTier??(save.q>=0?save.q:save.auto??guess(E.gl)),d=await loadAll(t);$('start').textContent='Building the island';await new Promise(r=>setTimeout(r,40));start(hot,E,d,t)}
  catch(e){console.error(e);$('intro').style.display='block';$('intro').textContent='The game files did not load. Check your connection and reload.';$('start').textContent='Could not load'}};
 boot({});

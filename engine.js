@@ -270,6 +270,7 @@ export function createEngine(canvas){
  const inBox=(x0,y0,z0,x1,y1,z1)=>{for(let i=0;i<24;i+=4){const a=pl[i],b=pl[i+1],c=pl[i+2];if(a*(a>0?x1:x0)+b*(b>0?y1:y0)+c*(c>0?z1:z0)+pl[i+3]<0)return false}return true};
  const inBall=(x,y,z,r)=>{for(let i=0;i<24;i+=4)if(pl[i]*x+pl[i+1]*y+pl[i+2]*z+pl[i+3]<-r)return false;return true};
 
+ const mkSh=n=>{const t=tex2(n,n,33190,6402,5125,null,{min:9729,clamp:1});gl.texParameteri(T2,34892,34894);gl.texParameteri(T2,34893,515);return{n,t,f:fbo([],t)}};
  let W=null; // the world, set by init
  /* ---------- world set-up ---------- */
  E.init=(w,ims,tier)=>{W=w;E.tier=tier;Q=E.Q=TIERS[tier];const S=Q.tex;
@@ -293,7 +294,7 @@ export function createEngine(canvas){
   const mkCube=n=>{const t=gl.createTexture();bind(15,TC,t);gl.texStorage2D(TC,Math.log2(n)+1,32856,n,n);gl.texParameteri(TC,10241,9987);gl.texParameteri(TC,10240,9729);gl.texParameteri(TC,10242,33071);gl.texParameteri(TC,10243,33071);return t};
   const cn=tier>1?128:64;E.cube={n:cn,t:mkCube(cn),none:mkCube(1),face:0};{const d=gl.createRenderbuffer();gl.bindRenderbuffer(36161,d);gl.renderbufferStorage(36161,33189,cn,cn);E.cube.f=[0,1,2,3,4,5].map(i=>{const f=gl.createFramebuffer();gl.bindFramebuffer(36160,f);gl.framebufferTexture2D(36160,36064,34069+i,E.cube.t,0);gl.framebufferRenderbuffer(36160,36096,36161,d);return f})}
   /* shadow maps */
-  const mkSh=n=>{const t=tex2(n,n,33190,6402,5125,null,{min:9729,clamp:1});gl.texParameteri(T2,34892,34894);gl.texParameteri(T2,34893,515);return{n,t,f:fbo([],t)}};E.sh=mkSh(Q.shadow);E.sh.x=1e9;E.cs=mkSh(1024);
+  E.sh=mkSh(Q.shadow);E.sh.x=1e9;E.cs=mkSh(1024);
   /* ground mesh index lists, 30x30 cells a chunk at three densities */
   E.grid=[1,3,6].map(s=>{const m=30/s,n=m+3,ix=[];for(let z=0;z<n-1;z++)for(let x=0;x<n-1;x++){const a=z*n+x;ix.push(a,a+n,a+1,a+1,a+n,a+n+1)}const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(34963,b);gl.bufferData(34963,new Uint16Array(ix),35044);return{v,n:ix.length,s}});
   E.chunks=[];for(let b=0;b<10;b++)for(let a=0;a<10;a++){let lo=1e9,hi=-1e9;for(let z=0;z<=30;z++)for(let x=0;x<=30;x++){const h=w.gh[(b*30+z)*301+a*30+x];lo=Math.min(lo,h);hi=Math.max(hi,h)}if(hi>-1)E.chunks.push({a:a*30,b:b*30,x:a*240-1200,z:b*240-1200,lo:lo-8,hi})}
@@ -320,7 +321,7 @@ export function createEngine(canvas){
 
  /* ---------- cached passes ---------- */
  const groundTile=(o,x0,z0,x1,z1,q)=>{const u=use('clip');gl.uniform4f(u.uR,x0,z0,x1,z1);gl.uniform4f(u.uQ,...q);gl.drawArrays(5,0,4)};
- const groundBind=()=>{use('clip');bind(3,TA,E.t.ground);bind(4,TA,E.t.groundN);bind(7,T2,E.t.w);bind(8,T2,E.t.ti);bind(9,T2,null);bind(10,T2,E.t.hn);gl.uniform1i(progs.clip.u.uGm,9);bind(9,T2,E.t.gm);gl.bindVertexArray(empty);gl.disable(2929);gl.disable(3042);gl.disable(2884)};
+ const groundBind=()=>{use('clip');bind(3,TA,E.t.ground);bind(4,TA,E.t.groundN);bind(7,T2,E.t.w);bind(8,T2,E.t.ti);bind(10,T2,E.t.hn);gl.uniform1i(progs.clip.u.uGm,9);bind(9,T2,E.t.gm);gl.bindVertexArray(empty);gl.disable(2929);gl.disable(3042);gl.disable(2884)};
  const ground=(cx,cz)=>{E.clip.forEach((o,l)=>{const T=o.ext/8;let any=0;
    if(l===2){if(o.done)return;groundBind();gl.bindFramebuffer(36160,o.f);gl.viewport(0,0,o.n,o.n);groundTile(o,-1200,-1200,1200,1200,[-1,-1,1,1]);o.done=any=1}
    else{const a0=Math.round(cx/T)-4,b0=Math.round(cz/T)-4;if(a0===o.a0&&b0===o.b0)return;o.a0=a0;o.b0=b0;UB[O.clipC+l*2]=(a0+4)*T;UB[O.clipC+l*2+1]=(b0+4)*T;for(let b=b0;b<b0+8;b++)for(let a=a0;a<a0+8;a++){const i=((b%8)+8)%8*8+((a%8)+8)%8;if(o.slot[i*2]===a&&o.slot[i*2+1]===b)continue;o.slot[i*2]=a;o.slot[i*2+1]=b;if(!any++){groundBind();gl.bindFramebuffer(36160,o.f);gl.viewport(0,0,o.n,o.n)}const u=((a%8)+8)%8/4-1,v=((b%8)+8)%8/4-1;groundTile(o,a*T,b*T,(a+1)*T,(b+1)*T,[u,v,u+.25,v+.25])}}
@@ -395,5 +396,7 @@ export function createEngine(canvas){
   {const u=use('up');gl.bindFramebuffer(36160,null);gl.viewport(0,0,canvas.width,canvas.height);bind(3,T2,main.c);bind(4,T2,main.b[0]);gl.uniform1i(u.uB,4);gl.uniform2f(u.uPx,1/rw,1/rh);gl.uniform3f(u.uK,1,.13+.05*(1-Math.min(1,E.scale)),0);quad(u)}
   E.prof?.('post');gl.enable(2929);gl.enable(2884);
   if(q){gl.endQuery(tq.TIME_ELAPSED_EXT);qs.push(q)}while(qs.length&&gl.getQueryParameter(qs[0],34919)){const k=qs.shift();if(!gl.getParameter(tq.GPU_DISJOINT_EXT)){const v=gl.getQueryParameter(k,34918)/1e6;E.stats.gpu=E.stats.gpu?E.stats.gpu*.8+v*.2:v}gl.deleteQuery(k)}};
- E.setTier=t=>{tw=0;return Q=TIERS[t]};E.hasTimer=!!tq;E.finish=()=>gl.readPixels(0,0,1,1,6408,5121,new Uint8Array(4));
+ // change level while running: the picture buffers follow at the next frame, the shadow map here; texture sizes and shadow softness stay as loaded
+ E.setTier=t=>{t=Math.max(0,Math.min(TIERS.length-1,t|0));E.tier=t;Q=E.Q=TIERS[t];tw=0;if(E.sh&&E.sh.n!==Q.shadow){gl.deleteFramebuffer(E.sh.f);gl.deleteTexture(E.sh.t);E.sh=mkSh(Q.shadow);E.sh.x=1e9}return Q};
+ E.hasTimer=!!tq;E.finish=()=>gl.readPixels(0,0,1,1,6408,5121,new Uint8Array(4));
  return E}
