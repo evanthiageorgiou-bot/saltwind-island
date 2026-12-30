@@ -99,7 +99,7 @@ let treeR=1;
 function near3d(px,pz){const Q=E.Q,R0=Math.max(Q.trees,Q.small*1.2);for(const k in KIND)KIND[k].want.length=0;const tr=[];
  for(let a=Math.floor((px-R0+HALF)/GC);a<=Math.floor((px+R0+HALF)/GC);a++)for(let b=Math.floor((pz-R0+HALF)/GC);b<=Math.floor((pz+R0+HALF)/GC);b++){const l=grid.get(skey(a,b));if(l)for(const o of l){o.d=hyp(o.x-px,o.z-pz);o.e=hyp(o.x-P.x,o.z-P.z);if(o.pk!==undefined){if(o.d<Q.trees)tr.push(o)}else if(o.d<Q.small*REACH[o.k])KIND[o.k].want.push(o)}}
  treeR=Q.trees;if(tr.length>Q.treeMax){tr.sort((a,b)=>a.d-b.d);treeR=tr[Q.treeMax].d;tr.length=Q.treeMax}for(const o of tr)KIND[o.k].want.push(o);
- for(const k in KIND){const K=KIND[k],l=K.want,t=k[0]==='t';if(!t){const cap=E.tier?CAP[k]:CAP[k]>>1;let r=Q.small*REACH[k];if(l.length>cap){l.sort((a,b)=>a.d-b.d);r=l[cap].d;l.length=cap}K.parts[0].rad=r}else l.sort((a,b)=>a.e-b.e);let hi=0;const B=K.buf,n=Math.min(l.length,MAXI);for(let i=0;i<n;i++){const o=l[i];if(o.e<Q.hiTree)hi=i+1;const j=i*8;B[j]=o.x;B[j+1]=o.y;B[j+2]=o.z;B[j+3]=o.s;B[j+4]=o.ry;B[j+5]=o.c[0];B[j+6]=o.c[1];B[j+7]=o.c[2]}E.update(K.q,B,n);for(const p of K.parts)p.nHi=hi}}
+ for(const k in KIND){const K=KIND[k],l=K.want,t=k[0]==='t';if(!t){const cap=E.tier>3?CAP[k]*3:E.tier>2?CAP[k]*2:E.tier?CAP[k]:CAP[k]>>1;let r=Q.small*REACH[k];if(l.length>cap){l.sort((a,b)=>a.d-b.d);r=l[cap].d;l.length=cap}K.parts[0].rad=r}else l.sort((a,b)=>a.e-b.e);let hi=0;const B=K.buf,n=Math.min(l.length,MAXI);for(let i=0;i<n;i++){const o=l[i];if(o.e<Q.hiTree)hi=i+1;const j=i*8;B[j]=o.x;B[j+1]=o.y;B[j+2]=o.z;B[j+3]=o.s;B[j+4]=o.ry;B[j+5]=o.c[0];B[j+6]=o.c[1];B[j+7]=o.c[2]}E.update(K.q,B,n);for(const p of K.parts)p.nHi=hi}}
 // roadside posts you can knock over
 const posts=[];for(let i=0;i<D.posts.length;i+=4)posts.push({x:D.posts[i],y:D.posts[i+1],z:D.posts[i+2],ry:D.posts[i+3],s:1,up:true});{const r=cells(posts,1);D.postCells=r.cells;D.postQ=r.q}
 const pgrid=new Map();for(const p of posts){const k=skey(Math.floor((p.x+HALF)/SC),Math.floor((p.z+HALF)/SC));(pgrid.get(k)||pgrid.set(k,[]).get(k)).push(p)}
@@ -343,10 +343,11 @@ const perf={cpu:0,n:0,sum:0,good:0,bad:0,cap:1};
 function setTier(t){E.setTier(t);E.scale=clamp(E.scale,E.Q.minScale,1);size();lx=1e9;perf.good=perf.bad=0}
 function adapt(raw){ // raw: ms since the last frame
  if(raw>250||document.hidden)return;perf.sum+=raw;if(++perf.n<20)return;const ms=perf.sum/perf.n;perf.n=perf.sum=0;const gpu=E.hasTimer&&E.stats.gpu,auto=save.q==null||save.q===-1;
+ perf.ref=Math.min(perf.ref||99,ms);if(perf.ref<12&&ms<=18.6&&ms>perf.ref*1.2&&gpu&&gpu>perf.ref*.85&&E.scale>.8){E.scale=Math.max(.8,E.scale*.95);perf.good=0;return}
  if(ms>18.6){perf.good=0;if(gpu&&gpu<9&&perf.cpu<8)return; // held back by the screen or the browser, not by us
   if(E.scale>E.Q.minScale+.01&&!(gpu&&gpu<9)){E.scale=Math.max(E.Q.minScale,E.scale*clamp(Math.sqrt(16/ms),.75,.96));perf.cap=E.scale}
   else if(auto&&E.tier>0&&++perf.bad>=3){setTier(E.tier-1);save.auto=E.tier;store()}}
- else{perf.bad=0;if(gpu?gpu<10.5:++perf.good>12){perf.good=0;if(E.scale<1)E.scale=Math.min(1,E.scale*1.05);else if(auto&&gpu&&gpu<5&&E.tier<Math.min(3,tier0+1)&&++perf.up>30){perf.up=0;setTier(E.tier+1);save.auto=E.tier;store()}}}}
+ else{perf.bad=0;if(gpu?gpu<Math.min(10.5,(perf.ref||16)*.7):++perf.good>12){perf.good=0;if(E.scale<1)E.scale=Math.min(1,E.scale*1.05);else if(auto&&gpu&&gpu<5&&E.tier<TIERS.length-1&&E.tier<tier0+2&&++perf.up>30){perf.up=0;setTier(E.tier+1);save.auto=E.tier;store()}}}}
 perf.up=0;
 function listQ(){const c=save.q??-1;$('quality').innerHTML=NAMES_Q.map((n,i)=>`<button data-q="${i-1}" aria-pressed="${i-1===c}">${i?n:'Auto'}</button>`).join('');$('qnote').textContent=`Now drawing ${E.rw||0} by ${E.rh||0} on ${E.Q.name}, ${Math.round(perf.fps||0)} frames a second.`;$('quality').querySelectorAll('button').forEach(b=>b.onclick=()=>{save.q=+b.dataset.q;store();E.scale=1;if(save.q>=0)setTier(save.q);keep('quality','q',listQ)})}
 
@@ -372,7 +373,7 @@ window.saltwind={P,K,EV,lans,roads,frame,begin,rails,cars,save,roadAt,ground,E,p
 $('load').hidden=true;const b=$('start');b.disabled=false;b.textContent='Drive';if(!window.noLoop)requestAnimationFrame(loop);
 }
 function guess(gl){let n='';try{const x=gl.getExtension('WEBGL_debug_renderer_info');n=gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:7937)}catch(e){}
- if(/swiftshader|llvmpipe|basic render|software/i.test(n))return 0;if(LOW)return/apple gpu|adreno.*[78]\d\d|mali-g[67]|immortalis|xclipse/i.test(n)?1:0;if(/(hd|uhd) graphics|gma|radeon(\(tm\))? (hd|r[2-5])|vega 3|geforce (g?t ?)?[2-7]\d\d|mali|adreno|videocore/i.test(n))return 1;return 2}
+ if(/swiftshader|llvmpipe|basic render|software/i.test(n))return 0;if(LOW)return/apple gpu|adreno.*[78]\d\d|mali-g[67]|immortalis|xclipse/i.test(n)?1:0;if(/(hd|uhd) graphics|gma|radeon(\(tm\))? (hd|r[2-5])|vega 3|geforce (g?t ?)?[2-7]\d\d|mali|adreno|videocore/i.test(n))return 1;if(/rtx|radeon rx [6-9]\d{3}|arc.* [ab]\d{3}|apple m\d (pro|max|ultra)/i.test(n))return 3;return 2}
 const boot=async hot=>{const E=createEngine($('view'));if(!E){$('intro').style.display='block';$('intro').textContent='This game needs WebGL 2, and the browser would not start it. Turn on hardware acceleration and reload.';$('start').textContent='Cannot start';return}
  $('view').addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});
  const okT=v=>Number.isInteger(v)&&v>=0&&v<TIERS.length;if(!okT(save.q))save.q=-1;if(!okT(save.auto))delete save.auto;
