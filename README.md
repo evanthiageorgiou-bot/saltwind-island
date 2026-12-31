@@ -1,6 +1,6 @@
 # Saltwind Island
 
-A 3D open-world driving game that runs in the browser. Roam a volcanic island, race, drift, hit speed traps, find lanterns and earn stars to unlock nine cars.
+A 3D open-world driving game that runs in the browser. Roam a volcanic island, race, drift, hit speed traps, find lanterns and pick from nine cars. Two people can play in split screen.
 
 It uses its own WebGL 2 engine (`engine.js`), built to keep the game looking good on slow computers.
 
@@ -31,6 +31,21 @@ There is no build step. It also works as is on any static host, such as GitHub P
 | T | Skip time ahead |
 
 Gamepads and touch screens are supported. Views and graphics settings are in the menu.
+
+## Two players
+
+Choose **2 players** in the garage. Games: race, drift battle, tag, balloon dash and free drive.
+
+| | Player 1 | Player 2 |
+|---|---|---|
+| Drive | W A S D | Arrows |
+| Drift | Space | Enter |
+| Boost | Q | / |
+| Horn | E | . |
+| Reset | R | Backspace |
+| Change view | C | L |
+
+Gamepads work too. Names, scores and the party greeting are saved only in the browser.
 
 ## Files
 

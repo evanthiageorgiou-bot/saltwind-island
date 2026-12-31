@@ -117,6 +117,31 @@ button:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 #touch{position:absolute;inset:0;display:none}
 #touch button{position:absolute;pointer-events:auto;width:72px;height:72px;border-radius:50%;padding:0;background:#073b42aa;touch-action:none}
+/* two players */
+#duo:not([hidden])+#lights{top:50%;transform:translate(-50%,-50%)}
+#duo{position:fixed;inset:0;display:grid;grid-template-rows:1fr 1fr;pointer-events:none;text-shadow:0 1px 5px #000b}
+#duo.side{grid-template:1fr/1fr 1fr}
+.pane{position:relative;overflow:hidden;box-shadow:inset 0 0 0 3px var(--c)}.pane.it{box-shadow:inset 0 0 0 12px var(--coral)}
+.name{position:absolute;left:0;top:0;background:var(--c);color:#04141a;font:italic 800 24px/1 var(--f);padding:7px 18px 8px;text-shadow:none}
+.bigp{position:absolute;left:18px;top:44px;font:italic 800 68px/.95 var(--f)}.bigp sup{font-size:.42em;vertical-align:top}.bigp i{font-size:.5em}
+.info{position:absolute;left:20px;top:112px;font-size:20px}
+.pmsg{position:absolute;left:0;right:0;top:22%;text-align:center;font:italic 800 clamp(30px,5vw,56px)/1 var(--f)}
+.psub{position:absolute;left:12%;right:12%;top:calc(22% + 58px);text-align:center;font-size:21px}
+.pchain{position:absolute;left:0;right:0;top:5%;text-align:center;font-size:18px}.pchain strong{font:italic 800 30px/1 var(--f);color:var(--sand)}
+.arrow{position:absolute;left:50%;top:14px;width:58px;height:58px;margin-left:-29px}.arrow path{fill:#ffc21a;stroke:#04262b;stroke-width:4}
+.pmap{position:absolute;left:16px;bottom:16px;width:min(150px,34%);aspect-ratio:1;border-radius:50%;border:4px solid #04262bd9}
+.pspd{position:absolute;right:20px;bottom:16px;width:190px;display:grid;grid-template-columns:1fr auto auto;gap:2px 8px;align-items:baseline;text-align:right}
+.pspd strong{font:italic 800 64px/.85 var(--f);font-variant-numeric:tabular-nums}.pspd em{font:italic 800 34px/1 var(--f);width:26px;text-align:center}
+.bar{grid-column:1/-1;height:10px;background:#04262bc7;transform:skewX(-20deg);overflow:hidden}.bar b{display:block;height:100%;width:0;background:var(--sand)}.bar.wd b{background:#2fd0c0}
+#duoset{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:22px}
+.who{background:#0b464e;border-top:8px solid var(--c);padding:14px 16px}
+.who label{display:flex;align-items:center;gap:12px;font:italic 800 26px/1 var(--f)}
+input{font:600 20px var(--f);color:var(--foam);background:var(--deep);border:2px solid #2a7a84;border-radius:4px;min-height:44px;padding:4px 12px;width:100%;user-select:text;-webkit-user-select:text}input:focus{outline:3px solid var(--sand)}
+.pick{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;margin:12px 0;text-align:center}.pick button{padding:0;font-size:26px}.pick b{font:italic 800 28px/1 var(--f)}.pick small{display:block;font:600 16px var(--f)}
+.ks{margin:0;line-height:1.9}kbd{font:700 15px var(--f);background:var(--foam);color:var(--deep);border-radius:3px;padding:2px 7px;margin:0 2px}
+#modes button{border-color:#ffc21a}.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 30px;margin-top:6px}.seg button{padding:6px 12px}
+#dwins b,.tally b{font-size:26px;color:var(--sand)}#dwins{margin:0 0 8px;font-size:20px}.tally{text-align:center;font-size:24px;margin:0 0 16px}.dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:8px}
+@media(max-height:640px){#duo:not(.side) .pmap{width:112px}#duo:not(.side) .bigp{font-size:50px;top:40px}#duo:not(.side) .info{top:92px}.pspd{transform:scale(.8);transform-origin:100% 100%}}
 @media(max-width:1180px){#prog{top:78px;width:32vw}#lights{top:100px}}
 @media(max-height:700px){#speed{transform:scale(.8);transform-origin:100% 100%}.meter{right:264px}#map{width:160px;height:160px}#info{padding-bottom:6px}#cname{font-size:54px}#cnote{margin:4px 0 8px}#title header{padding-top:12px}#start{min-height:64px;font-size:28px}#menu h2{font-size:40px}}
 @media(pointer:coarse){#touch{display:block}.nokey{display:none}
@@ -141,7 +166,6 @@ button:disabled{opacity:.5;cursor:default}
   <ol id="board" hidden></ol>
   <div id="prog" hidden></div>
   <div id="race" hidden></div>
-  <div id="lights" hidden aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="chain"></div><div id="msg" role="status"></div><div id="sub"></div>
   <button id="prompt" class="go" hidden></button>
   <canvas id="map" width="360" height="360"></canvas>
@@ -152,8 +176,10 @@ button:disabled{opacity:.5;cursor:default}
     <button data-k="hand" style="right:16px;bottom:114px">Drift</button><button data-k="boost" style="right:100px;bottom:114px">Wind</button>
   </div>
 </div>
+<div id="duo" hidden><div class="pane" style="--c:#ff6247"><b data-x="name" class="name"></b><div data-x="big" class="bigp"></div><div data-x="info" class="info"></div><div data-x="chain" class="pchain"></div><div data-x="msg" class="pmsg" role="status"></div><div data-x="sub" class="psub"></div><svg data-x="arrow" class="arrow" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4L54 52L30 40L6 52Z"/></svg><canvas data-x="map" class="pmap" width="360" height="360"></canvas><div class="pspd"><strong data-x="kmh">0</strong><span>km/h</span><em data-x="gear">1</em><i class="bar"><b data-x="rev"></b></i><i class="bar wd"><b data-x="wind"></b></i></div></div><div class="pane" style="--c:#4aa8ff"><b data-x="name" class="name"></b><div data-x="big" class="bigp"></div><div data-x="info" class="info"></div><div data-x="chain" class="pchain"></div><div data-x="msg" class="pmsg" role="status"></div><div data-x="sub" class="psub"></div><svg data-x="arrow" class="arrow" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4L54 52L30 40L6 52Z"/></svg><canvas data-x="map" class="pmap" width="360" height="360"></canvas><div class="pspd"><strong data-x="kmh">0</strong><span>km/h</span><em data-x="gear">1</em><i class="bar"><b data-x="rev"></b></i><i class="bar wd"><b data-x="wind"></b></i></div></div></div>
+<div id="lights" hidden aria-hidden="true"><i></i><i></i><i></i></div>
 <section id="title">
-  <header><h1>Saltwind Island</h1><span id="tstars"></span><button id="tevents">Events</button><button id="tsettings">Settings</button></header>
+  <header><h1>Saltwind Island</h1><span id="tstars"></span><button id="tduo" class="go">2 players</button><button id="tevents">Events</button><button id="tsettings">Settings</button></header>
   <div id="info"><div id="ccls" class="cls"></div><h2 id="cname"></h2><p id="cnote"></p><div id="stats"></div><div id="paint" role="group" aria-label="Paint colour"></div></div>
   <div id="dock"><button id="prev" aria-label="Previous car">‹</button><div id="cars" role="group" aria-label="Cars"></div><button id="nextc" aria-label="Next car">›</button><button id="start" class="go" disabled>Loading</button></div>
   <p id="intro"></p>
@@ -161,11 +187,14 @@ button:disabled{opacity:.5;cursor:default}
 </section>
 <section id="menu" hidden>
   <header><h2>Saltwind Island</h2><span id="total"></span><button id="garage">Garage</button><button id="close" class="go">Drive</button></header>
-  <div id="tabs" role="tablist"><button role="tab" data-t="events">Events</button><button role="tab" data-t="map">Map</button><button role="tab" data-t="settings">Settings</button><button role="tab" data-t="controls">Controls</button><button role="tab" data-t="credits">Credits</button></div>
+  <div id="tabs" role="tablist"><button role="tab" data-t="events">Events</button><button role="tab" data-t="duo">2 players</button><button role="tab" data-t="map">Map</button><button role="tab" data-t="settings">Settings</button><button role="tab" data-t="controls">Controls</button><button role="tab" data-t="credits">Credits</button></div>
   <div data-tab="events" id="events"></div>
+  <div data-tab="duo" hidden><div id="duoset"></div><h3>Pick a game to start</h3><div id="modes" class="cards"></div>
+    <div class="opts"><div><h3>Race track</h3><div id="dtrack" class="seg"></div></div><div><h3>Race against</h3><div id="dbots" class="seg"></div></div><div><h3>Split the screen</h3><div id="dside" class="seg"></div></div><div><h3>Party things</h3><div id="dparty" class="seg"></div></div><div><h3>Whose name day is it?</h3><input id="guest" maxlength="18" placeholder="Name for the greeting" autocomplete="off" aria-label="Whose name day is it?"></div><div><h3>Score</h3><p id="dwins"></p><button id="dreset">Reset score</button></div></div>
+    <p>Gamepads work too. With one, it drives player 2. With two, each player has one.</p></div>
   <div data-tab="map" hidden><div class="mapw"><canvas id="big" width="600" height="600"></canvas><div class="key"><span><i style="background:#ff6247"></i>Race</span><span><i style="background:#ffd9a0"></i>Drift trial</span><span><i style="background:#fff6e6"></i>Speed trap</span><span><i style="background:#ffc06a;width:12px;height:12px;margin:3px"></i>Lantern</span><span><i style="background:#2fd0c0"></i>You</span></div></div></div>
   <div data-tab="settings" hidden><h3>View</h3><div id="views" class="seg" role="group" aria-label="View"></div><h3>Graphics</h3><div id="quality" class="seg" role="group" aria-label="Graphics"></div><p id="qnote"></p></div>
-  <div data-tab="controls" hidden><dl id="keys"><div><dt>Drive</dt><dd>W A S D or arrows</dd></div><div><dt>Drift</dt><dd>Space</dd></div><div><dt>Tailwind boost</dt><dd>Shift</dd></div><div><dt>Change view</dt><dd>C</dd></div><div><dt>Look back</dt><dd>B</dd></div><div><dt>Start event</dt><dd>E</dd></div><div><dt>Back to the road</dt><dd>R</dd></div><div><dt>Menu</dt><dd>M or Esc</dd></div><div><dt>Skip time ahead</dt><dd>T</dd></div><div><dt>Gamepad</dt><dd>Triggers, stick</dd></div><div><dt>Gamepad drift, boost</dt><dd>A, X</dd></div><div><dt>Gamepad view</dt><dd>Start</dd></div></dl></div>
+  <div data-tab="controls" hidden><dl id="keys"><div><dt>Drive</dt><dd>W A S D or arrows</dd></div><div><dt>Drift</dt><dd>Space</dd></div><div><dt>Tailwind boost</dt><dd>Shift</dd></div><div><dt>Change view</dt><dd>C</dd></div><div><dt>Look back</dt><dd>B</dd></div><div><dt>Horn</dt><dd>H</dd></div><div><dt>Start event</dt><dd>E</dd></div><div><dt>Back to the road</dt><dd>R</dd></div><div><dt>Menu</dt><dd>M or Esc</dd></div><div><dt>Skip time ahead</dt><dd>T</dd></div><div><dt>Gamepad</dt><dd>Triggers, stick</dd></div><div><dt>Gamepad drift, boost</dt><dd>A, X</dd></div><div><dt>Gamepad view</dt><dd>Start</dd></div></dl></div>
   <div data-tab="credits" hidden><div id="credits">
   <p>Vela: “Car Concept” by Eric Chadwick, Darmstadt Graphics Group, © 2024, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, from the <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Khronos glTF samples</a>. Simplified, repainted and logos removed. Based on a public domain model by Unity Fan.</p>
   <p>Halcyon, Dustrunner and Razor 84: “Hypercar”, “Rally-Raid” and “80s Wedge” from <a href="https://github.com/drcollect/collect-cars">Collect Cars</a> by drcollect, © 2026, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Simplified and repainted.</p>
